@@ -1,0 +1,24 @@
+# ============================================================
+# ACL de Mosquitto - Practica 5 (AEI)
+# Principio de minimo privilegio: cada usuario solo puede publicar (write)
+# o suscribirse (read) a los temas que necesita. Sin comodines globales (#).
+# Todo lo que no aparece aqui esta DENEGADO.
+# ============================================================
+
+# --- ESP32 A: nodo sensor ---
+user sensor
+topic write aei/dat597/sensor/valor
+
+# --- ESP32 B: nodo actuador ---
+user actuador
+topic read  aei/dat597/sensor/valor
+topic read  aei/dat597/actuador/orden
+topic write aei/dat597/actuador/estado
+topic write aei/dat597/actuador/modo
+
+# --- openHAB ---
+user openhab
+topic write aei/dat597/actuador/orden
+topic read  aei/dat597/sensor/valor
+topic read  aei/dat597/actuador/estado
+topic read  aei/dat597/actuador/modo

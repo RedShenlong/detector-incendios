@@ -1,0 +1,28 @@
+// ============================================================
+// P5 - AEI: panel de supervision y control del detector de incendios
+// Ver en: http://IP-del-ordenador:8080/basicui/app?sitemap=aei
+// ============================================================
+sitemap aei label="P5 - Detector de incendios (MQTT)" {
+
+    Frame label="Finalidad del sistema" {
+        Text label="Detector de incendios distribuido mediante MQTT" icon="fire"
+        Text label="ESP32 A: detecta la llama y la publica" icon="network"
+        Text label="ESP32 B: activa la alarma y confirma su estado" icon="siren"
+        Text label="openHAB: supervisa, controla y guarda el histórico" icon="screen"
+    }
+
+    Frame label="Estado actual (se actualiza con cada publicación MQTT)" {
+        Text item=Fuego_Sensor label="Sensor de llama [MAP(llama.map):%s]" icon="fire"
+        Text item=Fuego_Alarma label="Alarma (confirmada por B) [MAP(alarma.map):%s]" icon="siren"
+        Text item=Fuego_Modo   label="Modo del actuador [%s]" icon="settings"
+    }
+
+    Frame label="Control remoto (tema aei/dat597/actuador/orden)" {
+        Switch item=Fuego_Orden label="Orden al actuador" icon="switch" mappings=["0"="Apagar (0)", "1"="Encender (1)", "AUTO"="AUTO"]
+    }
+
+    Frame label="Histórico (persistencia InfluxDB)" {
+        Chart item=Fuego_Sensor label="Sensor de llama - última hora" period=h refresh=10000 service="influxdb"
+        Chart item=Fuego_Alarma label="Alarma confirmada - última hora" period=h refresh=10000 service="influxdb"
+    }
+}

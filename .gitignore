@@ -1,0 +1,42 @@
+# ---------- Credenciales y secretos (NO se suben) ----------
+secrets.h
+.env
+.env.*
+!*.env.example
+
+# Archivo de contrasenas de Mosquitto (se genera con mosquitto_passwd, ver README)
+docker/mosquitto/config/passwd
+
+# Certificados TLS (E6): claves privadas y CA local
+docker/mosquitto/certs/*.key
+docker/mosquitto/certs/*.srl
+docker/mosquitto/certs/*.csr
+
+# Datos en tiempo de ejecucion de los contenedores (si se usan bind mounts)
+docker/mosquitto/data/
+docker/mosquitto/log/
+docker/openhab/userdata/
+docker/openhab/addons/
+docker/influxdb/data/
+docker/influxdb/config/
+
+# ---------- Compilacion PlatformIO / editores ----------
+.pio/
+.vscode/
+
+# ---------- Compilacion LaTeX ----------
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bak
+.DS_Store
+
+# Configuracion de openHAB con el token de InfluxDB
+docker/openhab/conf/services/influxdb.cfg
+
+# Contrasenas MQTT generadas en este equipo
+.credenciales_mqtt_locales.txt

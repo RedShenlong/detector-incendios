@@ -1,0 +1,21 @@
+// ============================================================
+// P5 - AEI: estrategia de persistencia en InfluxDB 2
+// (servicio "influxdb", complemento InfluxDB Persistence de openHAB)
+//
+// Cuando se guarda una muestra:
+//  - Fuego_Sensor: everyUpdate -> UNA muestra por cada publicacion MQTT del ESP32 A
+//    (~1/s), aunque el valor sea igual al anterior (0,0,0...). Asi el historico refleja
+//    todas las medidas reales y no solo los cambios.
+//  - Fuego_Alarma / Fuego_Modo: everyChange (cada cambio confirmado por el ESP32 B)
+//    + everyMinute (una muestra por minuto aunque no cambien, para que la grafica
+//    tenga puntos en periodos largos sin cambios).
+//  - restoreOnStartup: al reiniciar openHAB los Items recuperan el ultimo valor guardado.
+// ============================================================
+Strategies {
+    everyMinute : "0 * * * * ?"
+}
+
+Items {
+    Fuego_Sensor             : strategy = everyUpdate, restoreOnStartup
+    Fuego_Alarma, Fuego_Modo : strategy = everyChange, everyMinute, restoreOnStartup
+}

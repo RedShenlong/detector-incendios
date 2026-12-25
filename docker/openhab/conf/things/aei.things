@@ -1,0 +1,18 @@
+// ============================================================
+// P5 - AEI: Thing MQTT del detector de incendios
+// Se apoya en el Bridge "mqtt:broker:mosquitto" creado desde la UI
+// (contiene las credenciales del usuario MQTT "openhab", por eso NO esta en este archivo).
+//
+//   Tema MQTT                      Canal      Tipo     Sentido
+//   aei/dat597/sensor/valor     -> sensor     number   MQTT -> openHAB  (0/1)
+//   aei/dat597/actuador/estado  -> estado     switch   MQTT -> openHAB  ("1"=ON, "0"=OFF)
+//   aei/dat597/actuador/modo    -> modo       string   MQTT -> openHAB  (AUTO/MANUAL)
+//   aei/dat597/actuador/orden   <- orden      string   openHAB -> MQTT  (0/1/AUTO)
+// ============================================================
+Thing mqtt:topic:fuego "Detector de incendios (MQTT)" (mqtt:broker:mosquitto) {
+    Channels:
+        Type number : sensor "Sensor de llama"        [ stateTopic="aei/dat597/sensor/valor" ]
+        Type switch : estado "Estado fisico alarma"   [ stateTopic="aei/dat597/actuador/estado", on="1", off="0" ]
+        Type string : modo   "Modo del actuador"      [ stateTopic="aei/dat597/actuador/modo" ]
+        Type string : orden  "Orden al actuador"      [ commandTopic="aei/dat597/actuador/orden", qos=1 ]
+}

@@ -1,0 +1,12 @@
+# ============================================================
+# P5 - AEI: conexion de openHAB (InfluxDB Persistence) con InfluxDB 2.x
+# Plantilla SIN secretos. Copiar como "influxdb.cfg" y poner el token real
+# (token de InfluxDB con permisos Read+Write SOLO sobre el bucket "openhab").
+# influxdb.cfg esta excluido por .gitignore.
+# ============================================================
+url=http://influxdb:8086
+version=V2
+token=PEGAR-AQUI-EL-TOKEN-DE-OPENHAB
+# En V2 el complemento usa "db" como ORGANIZACION y "retentionPolicy" como BUCKET
+db=aei
+retentionPolicy=openhab

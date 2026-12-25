@@ -1,0 +1,67 @@
+# ============================================================
+# Practica 5 - AEI: Mosquitto + openHAB + InfluxDB
+# Uso:  cd P5/docker && docker compose up -d
+# ============================================================
+name: aei-p5
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.1.2-alpine   # version fijada (ver aviso de permisos del archivo acl en README)
+    container_name: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"            # MQTT TCP sin TLS (ESP32 -> IP del ordenador:1883)
+    volumes:
+      # Configuracion en solo lectura (mosquitto.conf, acl y passwd local)
+      - ./mosquitto/config:/mosquitto/config:ro
+      # Persistencia de mensajes retenidos / sesiones
+      - mosquitto-data:/mosquitto/data
+
+  openhab:
+    image: openhab/openhab:5.2.4
+    container_name: openhab
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+      - influxdb
+    ports:
+      - "8080:8080"            # interfaz web http://IP-del-ordenador:8080
+    environment:
+      TZ: Europe/Madrid
+      USER_ID: "1000"          # los archivos de conf/ quedan a nombre del usuario del ordenador
+      GROUP_ID: "1000"
+      EXTRA_JAVA_OPTS: "-Duser.timezone=Europe/Madrid"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      # Configuracion en texto (things, items, persistence...) -> SE VERSIONA
+      - ./openhab/conf:/openhab/conf
+      # Datos internos (BD JSON de la UI, complementos instalados, caches) -> volumenes
+      - openhab-userdata:/openhab/userdata
+      - openhab-addons:/openhab/addons
+
+  influxdb:
+    image: influxdb:2.9-alpine
+    container_name: influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"            # interfaz web y API http://IP-del-ordenador:8086
+    environment:
+      # Configuracion inicial automatica (solo la primera vez, con el volumen vacio)
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_USERNAME}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET}
+      DOCKER_INFLUXDB_INIT_RETENTION: ${INFLUXDB_RETENTION}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_ADMIN_TOKEN}
+      TZ: Europe/Madrid
+    volumes:
+      - influxdb-data:/var/lib/influxdb2     # series temporales (historico)
+      - influxdb-config:/etc/influxdb2       # configuracion del servidor
+
+volumes:
+  mosquitto-data:
+  openhab-userdata:
+  openhab-addons:
+  influxdb-data:
+  influxdb-config:

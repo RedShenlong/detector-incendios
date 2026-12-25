@@ -1,0 +1,21 @@
+// ============================================================
+// P5 - AEI: Items del detector de incendios
+// ============================================================
+Group gFuego "Detector de incendios" <fire>
+
+// Medida real del sensor de llama (ESP32 A). 1 = llama, 0 = sin llama. Se persiste en InfluxDB.
+Number Fuego_Sensor "Sensor de llama [MAP(llama.map):%s]" <fire> (gFuego)
+    { channel="mqtt:topic:fuego:sensor" }
+
+// Estado FISICO confirmado por el ESP32 B (no la orden enviada). Solo lectura.
+Switch Fuego_Alarma "Alarma (estado confirmado) [MAP(alarma.map):%s]" <siren> (gFuego)
+    { channel="mqtt:topic:fuego:estado", stateDescription=""[readOnly=true] }
+
+// Modo actual del ESP32 B: AUTO o MANUAL
+String Fuego_Modo "Modo del actuador [%s]" <settings> (gFuego)
+    { channel="mqtt:topic:fuego:modo" }
+
+// Orden al ESP32 B. autoupdate=false: el Item no "inventa" estado, la confirmacion llega por Fuego_Alarma.
+String Fuego_Orden "Orden al actuador" <switch> (gFuego)
+    { channel="mqtt:topic:fuego:orden", autoupdate="false",
+      commandDescription=""[options="0=Apagar (manual),1=Encender (manual),AUTO=Automático"] }
